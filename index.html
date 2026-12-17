@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 fill=%22%238f1d2c%22/><text x=%2232%22 y=%2245%22 text-anchor=%22middle%22 font-size=%2240%22 fill=%22%23f4eddd%22>宫</text></svg>">
+  <title>紫禁风云</title>
+  <style>
+    :* { box-sizing: border-box; }
+    :root {
+      --ink: #2a1b18;
+      --red: #8f1d2c;
+      --red-dark: #5d111d;
+      --gold: #c99a43;
+      --paper: #f4eddd;
+      --paper-2: #eadcbd;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Noto Serif CJK SC", "Songti SC", "STSong", serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(201,154,67,.12), transparent 30rem),
+        repeating-linear-gradient(90deg, rgba(93,17,29,.025) 0 1px, transparent 1px 6px),
+        #231313;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      border: 14px solid #4d1019;
+      outline: 2px solid var(--gold);
+      outline-offset: -21px;
+    }
+    .game {
+      max-width: 1180px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 28px 32px;
+    }
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 4px 18px;
+      border-bottom: 1px solid rgba(201,154,67,.65);
+    }
+    .seal {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #f5e8c8;
+    }
+    .seal-mark {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #d2a956;
+      color: #e8c66d;
+      font-size: 26px;
+      transform: rotate(45deg);
+      background: var(--red-dark);
+    }
+    .seal-mark span { transform: rotate(-45deg); }
+    h1 { margin: 0; letter-spacing: 12px; font-size: 29px; font-weight: 700; }
+    .sub { margin-top: 5px; color: #bda977; letter-spacing: 4px; font-size: 12px; }
+    .day { color: #e9d5a1; text-align: right; line-height: 1.7; }
+    .day strong { display: block; color: #f8edcc; font-size: 24px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr 260px;
+      gap: 18px;
+      padding-top: 20px;
+    }
+    .panel {
+      background:
+        linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)),
+        var(--paper);
+      border: 1px solid #b79a62;
+      box-shadow: 0 8px 28px rgba(0,0,0,.22);
+      min-height: 580px;
+    }
+    .panel-title {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--red);
+      color: #fff5d6;
+      letter-spacing: 5px;
+      border-bottom: 3px double #d2ac62;
+    }
+    .profile { text-align: center; padding: 20px 16px 16px; }
+    .avatar {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #fff9e9, #d9bd81);
+      border: 5px double #9b7a3e;
+      color: var(--red);
+      font-size: 64px;
+      line-height: 1;
+      box-shadow: inset 0 0 18px rgba(116,74,31,.18);
+    }
+    .name { font-size: 20px; font-weight: 700; }
+    .rank { color: #766342; margin: 5px 0 16px; }
+    .stat { margin: 11px 0; }
+    .stat-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .bar { height: 8px; background: #d8caab; border-radius: 8px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 50%; background: var(--red); transition: width .35s; }
+    .bar.gold i { background: #b88b32; }
+    .bar.ink i { background: #555d55; }
+    .center { padding: 22px 24px; }
+    .scene {
+      min-height: 205px;
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 20px;
+      align-items: center;
+      border-bottom: 1px solid #cbb98f;
+      padding-bottom: 18px;
+    }
+    .scene-art {
+      height: 155px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(135deg, transparent 40%, rgba(201,154,67,.28) 40% 44%, transparent 44%),
+        radial-gradient(circle, #dcbf76 0 2px, transparent 3px);
+      background-size: 100%, 14px 14px;
+      border: 1px solid #b79a62;
+      color: var(--red);
+      font-size: 76px;
+    }
+    .event-label { color: #9a7b44; letter-spacing: 3px; font-size: 12px; }
+    .event-title { margin: 8px 0; font-size: 22px; }
+    .event-text { line-height: 1.9; color: #574638; min-height: 75px; }
+    .actions-title { margin: 18px 0 10px; letter-spacing: 4px; color: #80663d; font-size: 13px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      border: 0;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .action {
+      min-height: 82px;
+      text-align: left;
+      padding: 12px 13px;
+      background: #fbf7ea;
+      border: 1px solid #c9b47f;
+      color: var(--ink);
+      transition: .18s;
+    }
+    .action:hover { transform: translateY(-2px); border-color: #9e762f; box-shadow: 0 5px 12px rgba(80,43,20,.12); }
+    .action b { display: block; font-size: 16px; margin-bottom: 6px; }
+    .action small { color: #7d6a51; line-height: 1.5; }
+    .action:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .rivals { padding: 12px 14px; }
+    .rival {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      gap: 9px;
+      min-height: 74px;
+      border-bottom: 1px solid #d1c29e;
+    }
+    .rival-face {
+      width: 40px; height: 40px; display: grid; place-items: center;
+      border: 1px solid #b79a62; border-radius: 50%; background: #e6d5a9;
+      font-size: 24px;
+    }
+    .rival-name { font-weight: 700; font-size: 14px; }
+    .rival-info { color: #827252; font-size: 11px; margin-top: 3px; }
+    .score { color: var(--red); font-weight: 700; }
+    .log { padding: 10px 14px; }
+    .log-item {
+      font-size: 12px;
+      line-height: 1.65;
+      color: #695946;
+      padding: 7px 0;
+      border-bottom: 1px dotted #d2c39f;
+    }
+    .log-item:first-child { color: #8a2a32; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      z-index: 10;
+      background: rgba(28,10,12,.78);
+      backdrop-filter: blur(4px);
+    }
+    .overlay.show { display: grid; }
+    .modal {
+      width: min(440px, calc(100vw - 40px));
+      padding: 34px;
+      text-align: center;
+      background: var(--paper);
+      border: 5px double #a98243;
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+    }
+    .modal h2 { color: var(--red); letter-spacing: 6px; }
+    .modal p { line-height: 1.9; }
+    .modal button {
+      margin-top: 12px;
+      padding: 11px 28px;
+      background: var(--red);
+      color: #fff4d2;
+      letter-spacing: 3px;
+    }
+    @media (max-width: 900px) {
+      .game { padding: 20px 16px; }
+      .layout { grid-template-columns: 180px 1fr; }
+      .right-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+      .panel { min-height: 0; }
+    }
+    @media (max-width: 650px) {
+      body::before { border-width: 7px; outline-offset: -12px; }
+      header { align-items: center; }
+      h1 { font-size: 20px; letter-spacing: 6px; }
+      .seal-mark { width: 44px; height: 44px; }
+      .sub { display: none; }
+      .day strong { font-size: 18px; }
+      .layout { display: block; }
+      .panel { margin-bottom: 12px; }
+      .profile { display: grid; grid-template-columns: 90px 1fr; text-align: left; align-items: center; }
+      .avatar { width: 78px; height: 78px; font-size: 46px; grid-row: 1 / 4; }
+      .rank { margin: 3px 0 8px; }
+      .profile .stats { grid-column: 1 / -1; }
+      .scene { grid-template-columns: 80px 1fr; }
+      .scene-art { height: 120px; font-size: 54px; }
+      .actions { grid-template-columns: 1fr; }
+      .right-col { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header>
+      <div class="seal">
+        <div class="seal-mark"><span>朝</span></div>
+        <div>
+          <h1>紫禁风云</h1>
+          <div class="sub">后宫策谋 · 十日对局</div>
+        </div>
+      </div>
+      <div class="day">今为<div><strong id="dayNum">第一日</strong></div></div>
+    </header>
+
+    <section class="layout">
+      <aside class="panel">
+        <div class="panel-title">本宫</div>
+        <div class="profile">
+          <div class="avatar">㊂</div>
+          <div>
+            <div class="name">许清漪</div>
+            <div class="rank" id="playerRank">答应 · 初入宫廷</div>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-line"><span>威望</span><b id="prestigeText">35</b></div>
+              <div class="bar"><i id="prestigeBar"></i></div>
+            </div>
+            <div class="stat">
+              <div class="stat-line"><span>银钱</span><b id="coinText">30</b></div>
+              <div class="bar gold"><i id="coinBar"></i></div>
+            </div>
+            <div class="stat">
+              <div class="stat-line"><span>安康</span><b id="healthText">70</b></div>
+              <div class="bar ink"><i id="healthBar"></i></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel center">
+        <div class="scene">
+          <div class="scene-art" id="sceneArt">◈</div>
+          <div>
+            <div class="event-label" id="eventLabel">晨起 · 当日宫报</div>
+            <h2 class="event-title" id="eventTitle">春和殿传出香风</h2>
+            <div class="event-text" id="eventText">新入宫廷，需谨言慎行。今日可择一策行事，待夜深再作筹划。</div>
+          </div>
+        </div>
+        <div class="actions-title">请 选 行 事</div>
+        <div class="actions" id="actions"></div>
+      </section>
+
+      <aside class="right-col">
+        <section class="panel" style="border-bottom:0">
+          <div class="panel-title">妃嫔</div>
+          <div class="rivals" id="rivals"></div>
+        </section>
+        <section class="panel" style="border-top:0">
+          <div class="panel-title">宫中记事</div>
+          <div class="log" id="log"></div>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h2 id="modalTitle">结局</h2>
+      <p id="modalText"></p>
+      <button id="restart">再 入 宫 廷</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      day: 1,
+      prestige: 35,
+      coin: 30,
+      health: 70,
+      chosen: false,
+      log: ["初入紫禁，许清漪立于春和殿外。"],
+      rivals: [
+        { name: "舒贵嫔", face: "♛", prestige: 58, mood: "城府深沉" },
+        { name: "沈美人", face: "❀", prestige: 42, mood: "得宠在侧" },
+        { name: "江嫔", face: "☽", prestige: 48, mood: "暗通消息" }
+      ]
+    };
+
+    const dayNames = ["第一日","第二日","第三日","第四日","第五日","第六日","第七日","第八日","第九日","第十日"];
+    const events = [
+      { art:"◈", label:"晨起 · 当日宫报", title:"春和殿传出香风", text:"新入宫廷，需谨言慎行。今日可择一策行事，待夜深再作筹划。" },
+      { art:"✿", label:"辰时 · 花事", title:"御花园将行赏花宴", text:"贵嫔早已备下名帖。若能结交内务使，或可借机扩大声势。" },
+      { art:"♟", label:"午时 · 密探", title:"宫婢耳语一桩旧案", text:"沈美人近日频频出入暖阁，似乎藏着可用的把柄。" },
+      { art:"卷", label:"申时 · 请安", title:"太后召集各宫请安", text:"礼数半分不可差。投其所好，也许能换得一句嘉评。" },
+      { art:"月", label:"黄昏 · 传唤", title:"圣驾临幸春和殿", text:"消息尚未明了，宫人皆在揣测。先稳住安康，方能见机行事。" },
+      { art:"◆", label:"夜间 · 家信", title:"侍女送来府中书信", text:"家中急需银钱周转，也有人劝你保持低调，勿被卷入争端。" },
+      { art:"茶", label:"晨起 · 宴席", title:"宫中将设赏月宴", text:"席间无人无名，正可结交太监、学士或各宫侍从。" },
+      { art:"风", label:"午后 · 谣言", title:"后院忽起一阵流言", text:"有人暗示你曾私藏宫中贡物，若不澄清，威望恐受损。" },
+      { art:"灯", label:"酉时 · 试题", title:"太后开设诗书会", text:"这是近来最好的露面机会，也是各方较量才情的时刻。" },
+      { art:"王", label:"定封 · 当日", title:"封赏名册即将呈上", text:"最后一日，太后与圣上将据宫中威望定夺名分。" }
+    ];
+
+    const actionSets = [
+      [
+        { name:"拜访内务府", desc:"花费银钱，结交势力<br>威望 +12，银钱 -8", cost:8, fn:()=>{ state.prestige += 12; state.coin -= 8; addLog("你在内务府广结人脉，声名渐起。"); }},
+        { name:"研习礼仪", desc:"静心修行，稳固安康<br>威望 +5，安康 +12", fn:()=>{ state.prestige += 5; state.health += 12; addLog("你温习礼仪，举止愈发端庄。"); }},
+        { name:"暗查宫事", desc:"可能获得把柄，但暗中受损<br>威望 +8，安康 -10", fn:()=>{ state.prestige += 8; state.health -= 10; addLog("你查得一桩旧事，虽获消息，却也心力交瘁。"); }},
+        { name:"休养静省", desc:"休息照料，积蓄心力<br>安康 +18，威望 -3", fn:()=>{ state.health += 18; state.prestige -= 3; addLog("你闭门静养，不与旁人争一日之短长。"); }}
+      ],
+      [
+        { name:"置办赏花礼", desc:"以银钱换取席间席位<br>威望 +14，银钱 -12", cost:12, fn:()=>{ state.prestige += 14; state.coin -= 12; addLog("赏花宴上，名贵礼物令众人侧目。"); }},
+        { name:"结交宫婢", desc:"小心收买，获取消息<br>威望 +6，银钱 -5", cost:5, fn:()=>{ state.prestige += 6; state.coin -= 5; addLog("宫婢往来带来不少隐秘消息。"); }},
+        { name:"作诗应景", desc:"以才情赢得看顾<br>威望 +10，安康 -5", fn:()=>{ state.prestige += 10; state.health -= 5; addLog("你即席所作，引得几位贵人赞叹。"); }},
+        { name:"低调不出", desc:"避开纷争，保护安康<br>安康 +14，威望 +2", fn:()=>{ state.health += 14; state.prestige += 2; addLog("你静候花开，反倒避开了暗处是非。"); }}
+      ],
+      [
+        { name:"揭发沈美人", desc:"公开旧案，威望显著提升<br>威望 +18，安康 -12", fn:()=>{ state.prestige += 18; state.health -= 12; addLog("旧案被当众揭开，沈美人颜面尽失。"); }},
+        { name:"私下警告", desc:"以情换情，减少风险<br>威望 +6，安康 +5", fn:()=>{ state.prestige += 6; state.health += 5; addLog("你暗中提醒沈美人，换来短暂交情。"); }},
+        { name:"散布谣言", desc:"以力压人，但易遭反噬<br>威望 +12，安康 -8", fn:()=>{ state.prestige += 12; state.health -= 8; addLog("流言自宫墙间传开，众人却开始警惕你。"); }},
+        { name:"置之不理", desc:"不卷入纷争<br>安康 +10，威望 +1", fn:()=>{ state.health += 10; state.prestige += 1; addLog("你装作不知，稳稳守住了自身。"); }}
+      ],
+      [
+        { name:"盛装请安", desc:"花钱置办，赢得太后好感<br>威望 +16，银钱 -10", cost:10, fn:()=>{ state.prestige += 16; state.coin -= 10; addLog("太后看了你一眼，点头称赞。"); }},
+        { name:"备一份孝敬", desc:"稳妥行事，结交可靠之人<br>威望 +8，银钱 -8", cost:8, fn:()=>{ state.prestige += 8; state.coin -= 8; addLog("礼重而不露锋芒，宫人暗暗称善。"); }},
+        { name:"沉稳跪对", desc:"凭口才化解考问<br>威望 +11，安康 -4", fn:()=>{ state.prestige += 11; state.health -= 4; addLog("你对答如流，令太后露出一丝笑意。"); }},
+        { name:"略表不适", desc:"暂避场合，保全安康<br>安康 +12，威望 -2", fn:()=>{ state.health += 12; state.prestige -= 2; addLog("你称病请免，免去了今日明争暗斗。"); }}
+      ],
+      [
+        { name:"精心梳妆", desc:"争取圣驾看顾<br>威望 +14，银钱 -7", cost:7, fn:()=>{ state.prestige += 14; state.coin -= 7; addLog("圣驾驻足片刻，春和殿添了几分荣光。"); }},
+        { name:"侍膳献茶", desc:"体贴入微，赢得好感<br>威望 +9，安康 -4", fn:()=>{ state.prestige += 9; state.health -= 4; addLog("你亲手奉茶，分寸恰好。"); }},
+        { name:"主动交代旧事", desc:"坦诚示意，化解疑虑<br>威望 +6，安康 +6", fn:()=>{ state.prestige += 6; state.health += 6; addLog("你坦然讲述来历，反而显得真诚。"); }},
+        { name:"先稳后动", desc:"静观局势，积蓄安康<br>安康 +16，威望 -4", fn:()=>{ state.health += 16; state.prestige -= 4; addLog("你没有贸然行动，宫中终究只是暂时平静。"); }}
+      ],
+      [
+        { name:"寄银回府", desc:"解除家中危机，购得支持<br>威望 +10，银钱 -16", cost:16, fn:()=>{ state.prestige += 10; state.coin -= 16; addLog("银钱寄回府中，家中有人暗中助你。"); }},
+        { name:"请托亲族", desc:"花钱换取宫中关系<br>威望 +15，银钱 -12", cost:12, fn:()=>{ state.prestige += 15; state.coin -= 12; addLog("亲族送来消息，一张关系网悄然展开。"); }},
+        { name:"读书遣怀", desc:"修养身心，降低压力<br>安康 +16，威望 +2", fn:()=>{ state.health += 16; state.prestige += 2; addLog("你在灯下读书，心绪渐渐平稳。"); }},
+        { name:"销毁旧信", desc:"守住秘密，安然度日<br>安康 +8，威望 -1", fn:()=>{ state.health += 8; state.prestige -= 1; addLog("旧信化作灰烬，尘事随之埋下。"); }}
+      ],
+      [
+        { name:"宴间敬酒", desc:"广结关系，提升声望<br>威望 +13，银钱 -6", cost:6, fn:()=>{ state.prestige += 13; state.coin -= 6; addLog("你四处敬酒，言谈间赢得不少好感。"); }},
+        { name:"献上珍赏", desc:"以物相交，稳中求进<br>威望 +16，银钱 -14", cost:14, fn:()=>{ state.prestige += 16; state.coin -= 14; addLog("珍赏落座，众人的目光都聚在你身上。"); }},
+        { name:"独坐赏月", desc:"保持神秘与安康<br>安康 +10，威望 +4", fn:()=>{ state.health += 10; state.prestige += 4; addLog("你独坐赏月，反而添了几分清雅名声。"); }},
+        { name:"早早退席", desc:"避免酒色，保全精力<br>安康 +14，威望 -2", fn:()=>{ state.health += 14; state.prestige -= 2; addLog("你在众人醉意未深时悄然离席。"); }}
+      ],
+      [
+        { name:"公开辟谣", desc:"正面澄清，赢回威望<br>威望 +15，安康 -8", fn:()=>{ state.prestige += 15; state.health -= 8; addLog("你当众澄清，谣言终于失去一分势头。"); }},
+        { name:"查明幕后", desc:"冒险追查，可能扭转局面<br>威望 +12，安康 -10", fn:()=>{ state.prestige += 12; state.health -= 10; addLog("你查出幕后之人，但代价不小。"); }},
+        { name:"请长辈作证", desc:"花钱托人，稳妥澄清<br>威望 +12，银钱 -10", cost:10, fn:()=>{ state.prestige += 12; state.coin -= 10; addLog("有位年长嫔妃替你作证，流言渐息。"); }},
+        { name:"沉默不辩", desc:"不再耗费心力<br>安康 +10，威望 -5", fn:()=>{ state.health += 10; state.prestige -= 5; addLog("你选择沉默，谣言暂时无人再提。"); }}
+      ],
+      [
+        { name:"当场赋诗", desc:"以才情博取封赏<br>威望 +18，安康 -10", fn:()=>{ state.prestige += 18; state.health -= 10; addLog("一首诗作惊得满堂寂然，太后连连点头。"); }},
+        { name:"献上一幅画", desc:"稳中求胜，赢得青睐<br>威望 +15，银钱 -8", cost:8, fn:()=>{ state.prestige += 15; state.coin -= 8; addLog("画意清雅，圣驾停步许久。"); }},
+        { name:"暗中结盟江嫔", desc:"以交情换取支持<br>威望 +11，银钱 -5", cost:5, fn:()=>{ state.prestige += 11; state.coin -= 5; addLog("江嫔答应在封赏前替你美言。"); }},
+        { name:"坦言不足", desc:"收敛锋芒，保全安康<br>安康 +12，威望 +3", fn:()=>{ state.health += 12; state.prestige += 3; addLog("你谦逊应答，反显得稳重可依。"); }}
+      ],
+      [
+        { name:"再作最后挣扎", desc:"倾尽银钱争取封赏<br>威望 +20，银钱 -18", cost:18, fn:()=>{ state.prestige += 20; state.coin -= 18; addLog("封赏之前，你将最后的筹码押了出去。"); }},
+        { name:"稳居名册之前", desc:"稳守威望与安康<br>威望 +8，安康 +8", fn:()=>{ state.prestige += 8; state.health += 8; addLog("你一身端庄，安静等待名册落定。"); }},
+        { name:"求太后垂顾", desc:"冒险觐见，直陈心愿<br>威望 +14，安康 -12", fn:()=>{ state.prestige += 14; state.health -= 12; addLog("你跪在太后面前，字字句句都字字铿锵。"); }},
+        { name:"接受平常名分", desc:"保全自身，不再强求<br>安康 +16，威望 +2", fn:()=>{ state.health += 16; state.prestige += 2; addLog("你收敛了争胜之心，只求安稳度岁。"); }}
+      ]
+    ];
+
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+    function addLog(text) {
+      state.log.unshift(text);
+      state.log = state.log.slice(0, 5);
+    }
+    function rankName() {
+      if (state.prestige >= 150) return "贵妃 · 一人之下";
+      if (state.prestige >= 115) return "嫔 · 位列金枝";
+      if (state.prestige >= 85) return "常在 · 渐有声名";
+      if (state.prestige >= 55) return "答应 · 初见恩宠";
+      return "宫人 · 尚待机缘";
+    }
+    function render() {
+      state.prestige = clamp(state.prestige, 0, 200);
+      state.coin = clamp(state.coin, 0, 200);
+      state.health = clamp(state.health, 0, 100);
+      document.getElementById("dayNum").textContent = dayNames[state.day - 1];
+      document.getElementById("prestigeText").textContent = state.prestige;
+      document.getElementById("coinText").textContent = state.coin;
+      document.getElementById("healthText").textContent = state.health;
+      document.getElementById("prestigeBar").style.width = (state.prestige / 200 * 100) + "%";
+      document.getElementById("coinBar").style.width = (state.coin / 100 * 100) + "%";
+      document.getElementById("healthBar").style.width = state.health + "%";
+      document.getElementById("playerRank").textContent = rankName();
+
+      const ev = events[state.day - 1];
+      document.getElementById("sceneArt").textContent = ev.art;
+      document.getElementById("eventLabel").textContent = ev.label;
+      document.getElementById("eventTitle").textContent = ev.title;
+      document.getElementById("eventText").textContent = ev.text;
+
+      const actionHost = document.getElementById("actions");
+      actionHost.innerHTML = "";
+      actionSets[state.day - 1].forEach((action, index) => {
+        const button = document.createElement("button");
+        button.className = "action";
+        button.innerHTML = `<b>${action.name}</b><small>${action.desc}</small>`;
+        button.disabled = state.chosen || (action.cost && state.coin < action.cost);
+        button.onclick = () => choose(index);
+        actionHost.appendChild(button);
+      });
+
+      const rivalHost = document.getElementById("rivals");
+      rivalHost.innerHTML = state.rivals.map(r => `
+        <div class="rival">
+          <div class="rival-face">${r.face}</div>
+          <div><div class="rival-name">${r.name}</div><div class="rival-info">${r.mood}</div></div>
+          <div class="score">${r.prestige}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("log").innerHTML = state.log.map(x => `<div class="log-item">${x}</div>`).join("");
+    }
+
+    function choose(index) {
+      if (state.chosen) return;
+      state.chosen = true;
+      actionSets[state.day - 1][index].fn();
+      state.rivals.forEach((r, i) => {
+        r.prestige = clamp(r.prestige + (Math.floor(Math.random() * 9) - 2) + (state.day > 7 ? i : 0), 20, 190);
+      });
+      state.coin += 3;
+      state.health -= 2;
+      render();
+      setTimeout(nextDay, 520);
+    }
+
+    function nextDay() {
+      if (state.health <= 0) {
+        finish(false, "安康耗尽", "你病卧宫中，无力再参与封赏。宫廷的荣宠终究只留下一场叹息。");
+        return;
+      }
+      if (state.day >= 10) {
+        const avgRival = state.rivals.reduce((sum, r) => sum + r.prestige, 0) / state.rivals.length;
+        if (state.prestige >= 150) finish(true, "册封贵妃", "十日风云之后，太后亲笔定下名分：许清漪，册封贵妃，位列后宫之上。");
+        else if (state.prestige >= 110) finish(true, "晋为嫔位", "封赏名册落定。你凭借谋算与才情晋为嫔位，从此宫中再无小觑。");
+        else if (state.prestige >= 75) finish(true, "保住常在之位", "虽未登上最高位，但你稳稳保住常在名分。宫中终有立足之地。");
+        else finish(false, "黯然离宫", "封赏名册上没有你的名字。你带着最后一点尊严离开，是回府养息，还是卷土重来，全凭来日。");
+        return;
+      }
+      state.day++;
+      state.chosen = false;
+      addLog(`第${["一","二","三","四","五","六","七","八","九","十"][state.day - 1]}日，宫中局势又添新变。`);
+      render();
+    }
+
+    function finish(win, title, text) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalText").textContent = text + `\n最终威望 ${state.prestige} · 银钱 ${state.coin} · 安康 ${state.health}`;
+      document.getElementById("overlay").classList.add("show");
+    }
+
+    document.getElementById("restart").onclick = () => location.reload();
+    render();
+  </script>
+</body>
+</html>
