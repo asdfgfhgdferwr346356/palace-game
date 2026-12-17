@@ -66,13 +66,20 @@
     }
     .top-button:hover { background: #ffffff20; }
     .chapter-line {
-      height: 46px; display: flex; align-items: center; gap: 14px;
+      min-height: 46px; display: flex; align-items: center; gap: 12px;
       color: #e8d8b8; font-size: 13px;
     }
     .chapter-name { min-width: 90px; color: #f3d994; letter-spacing: 2px; }
     .progress { height: 5px; flex: 1; background: #ffffff20; overflow: hidden; }
     .progress i { display: block; height: 100%; background: var(--gold); transition: width .3s ease; }
     .progress-label { min-width: 78px; text-align: right; color: #bca97e; font-size: 12px; }
+    .action-points { min-width: 77px; color: #f0d48a; text-align: right; font-size: 12px; white-space: nowrap; }
+    .action-points b { font-size: 15px; }
+    .rest-button {
+      padding: 6px 9px; color: #d3c09a; background: #ffffff10;
+      border: 1px solid #d5bd8750; font-size: 11px; cursor: pointer;
+    }
+    .rest-button:disabled { opacity: .4; cursor: not-allowed; }
     .layout {
       display: grid;
       grid-template-columns: 230px minmax(0, 1fr) 278px;
@@ -198,6 +205,63 @@
     .chapter-row { display: flex; gap: 9px; padding: 8px 0; border-bottom: 1px solid #e1d3b3; color: #867658; font-size: 11px; }
     .chapter-row.current { color: var(--red); font-weight: 700; }
     .chapter-dot { color: #b69350; }
+    .trait { margin-top: 6px; color: #a17d39; font-size: 10px; }
+    .map-panel { padding-bottom: 18px; }
+    .map-heading {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 20px; color: #fff3d4; background: var(--red);
+      border-bottom: 2px solid var(--gold);
+    }
+    .map-heading h2 { margin: 0; font-size: 17px; letter-spacing: 4px; }
+    .map-heading p { margin: 5px 0 0; color: #e4d1aa; font-size: 11px; }
+    .map-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(270px, .8fr); gap: 16px; padding: 16px; }
+    .map-canvas {
+      position: relative; min-height: 440px; overflow: hidden;
+      border: 1px solid #b69a64;
+      background:
+        radial-gradient(ellipse at 50% 50%, #f5ebd2 0 40%, transparent 41%),
+        repeating-linear-gradient(0deg, #7057350b 0 1px, transparent 1px 32px),
+        repeating-linear-gradient(90deg, #7057350b 0 1px, transparent 1px 32px),
+        #e7d9b8;
+    }
+    .map-canvas::before {
+      content: ""; position: absolute; inset: 5% 7%;
+      border: 8px double #92794c55; border-radius: 45% 45% 8px 8px;
+      pointer-events: none;
+    }
+    .map-canvas::after {
+      content: "紫 禁 城"; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%); color: #8d744524;
+      font-size: clamp(24px, 5vw, 46px); letter-spacing: 12px;
+      pointer-events: none; white-space: nowrap;
+    }
+    .map-paths { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .map-paths path { fill: none; stroke: #ad8d55a3; stroke-width: 1.2; stroke-dasharray: 2 2; }
+    .map-node {
+      position: absolute; z-index: 1; width: 95px; min-height: 68px;
+      padding: 5px 3px; transform: translate(-50%,-50%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #4a3524; background: #f9f0d9e8; border: 1px solid #b3965d;
+      box-shadow: 0 3px 8px #55391522; cursor: pointer; transition: .16s;
+    }
+    .map-node:hover, .map-node.selected { z-index: 2; transform: translate(-50%,-50%) scale(1.07); border: 2px solid var(--red); background: #fff8e7; }
+    .map-node.visited::after { content: "今日已探"; margin-top: 2px; color: var(--green); font-size: 8px; }
+    .map-node-icon { color: var(--red); font-size: 20px; line-height: 1.1; }
+    .map-node-name { margin-top: 3px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .location-card { padding: 16px; background: #f4ead3; border: 1px solid #d0bd93; }
+    .location-card h3 { margin: 0 0 6px; color: #6a332b; font-size: 18px; }
+    .location-card .location-desc { min-height: 42px; margin: 0 0 13px; color: #79664c; font-size: 11px; line-height: 1.7; }
+    .location-event { padding: 10px; margin-bottom: 10px; color: #70573d; background: #fff9eb; border-left: 3px solid var(--gold); font-size: 11px; line-height: 1.7; }
+    .location-action {
+      display: block; width: 100%; margin-top: 8px; padding: 10px 11px;
+      color: var(--ink); background: #fffaf0; border: 1px solid #ccb782;
+      text-align: left; cursor: pointer;
+    }
+    .location-action:hover:not(:disabled) { border-color: var(--red); background: #fff4dc; }
+    .location-action:disabled { opacity: .48; cursor: not-allowed; }
+    .location-action b { display: block; color: #622e28; font-size: 12px; }
+    .location-action small { display: block; margin-top: 4px; color: #817057; font-size: 10px; line-height: 1.5; }
+    .map-empty { padding: 30px 12px; text-align: center; color: #8a795e; font-size: 12px; line-height: 1.8; }
     .mobile-nav { display: none; }
     .toast {
       position: fixed; z-index: 25; left: 50%; bottom: 22px;
@@ -251,6 +315,9 @@
       .chapter-line { height: 40px; gap: 8px; font-size: 11px; }
       .chapter-name { min-width: auto; }
       .progress-label { min-width: 55px; font-size: 10px; }
+      .action-points { min-width: 52px; font-size: 10px; }
+      .action-points b { font-size: 13px; }
+      .rest-button { padding: 5px 6px; font-size: 10px; }
       .layout { display: flex; flex-direction: column; gap: 11px; }
       .profile { display: grid; grid-template-columns: 67px 1fr; align-items: center; gap: 0 10px; padding: 12px; text-align: left; }
       .portrait { width: 61px; height: 61px; grid-row: 1 / 4; margin: 0; font-size: 30px; }
@@ -278,7 +345,7 @@
       .detail-panel { min-height: 250px; }
       .mobile-nav {
         position: fixed; z-index: 10; inset: auto 0 0; display: grid;
-        grid-template-columns: repeat(4,1fr); padding: 6px 7px calc(6px + env(safe-area-inset-bottom));
+        grid-template-columns: repeat(5,1fr); padding: 6px 5px calc(6px + env(safe-area-inset-bottom));
         background: #301619f5; border-top: 1px solid #c9a35a88;
       }
       .mobile-nav button {
@@ -286,6 +353,12 @@
       }
       .mobile-nav button span { display: block; margin-bottom: 2px; font-size: 17px; }
       .mobile-nav button.active { color: #f1d488; }
+      .map-layout { grid-template-columns: 1fr; gap: 10px; padding: 10px; }
+      .map-canvas { min-height: 380px; }
+      .map-node { width: 76px; min-height: 58px; }
+      .map-node-icon { font-size: 17px; }
+      .map-node-name { font-size: 9px; }
+      .location-card { padding: 12px; }
       .origins { grid-template-columns: 1fr; }
       .origin-button { min-height: 68px; }
       .modal { padding: 22px 17px; }
@@ -297,9 +370,10 @@
     <header class="topbar">
       <div class="brand">
         <div class="seal"><span>宫</span></div>
-        <div><h1>紫禁风云</h1><div class="tagline">一念成局 · 十三回宫廷物语</div></div>
+        <div><h1>紫禁风云</h1><div class="tagline">一念成局 · 九处宫廷可探索</div></div>
       </div>
       <div class="top-actions">
+        <button class="top-button" id="mapButton" type="button">宫廷地图</button>
         <button class="top-button" id="saveButton" type="button">存档</button>
         <button class="top-button" id="menuButton" type="button">菜单</button>
       </div>
@@ -307,9 +381,32 @@
     <div class="chapter-line">
       <span class="chapter-name" id="chapterName">第一章</span>
       <div class="progress"><i id="progressBar"></i></div>
-      <span class="progress-label" id="progressLabel">序章 1 / 12</span>
+      <span class="progress-label" id="progressLabel">宫廷物语 1 / 13</span>
+      <span class="action-points">行动 <b id="apValue">3</b>/<span id="apMax">3</span></span>
+      <button class="rest-button" id="restButton" type="button" disabled>歇息</button>
     </div>
-    <section class="layout">
+    <section class="panel map-panel" id="mapView" hidden>
+      <header class="map-heading">
+        <div><h2>紫禁宫廷舆图</h2><p>走访宫中各处，听风、寻物、结交人心。每处每日可探访一次。</p></div>
+        <button class="top-button" id="storyButton" type="button">返回剧情</button>
+      </header>
+      <div class="map-layout">
+        <div class="map-canvas" id="mapCanvas" aria-label="可探索的宫廷地图">
+          <svg class="map-paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M50 14 L50 31 L25 31 L25 50 L50 50 L75 50 L75 70 L50 70 L50 88"/>
+            <path d="M25 31 L25 14 M75 31 L75 14 M25 50 L12 70 M75 50 L88 31 M50 50 L50 70"/>
+          </svg>
+          <div class="map-empty" id="mapLoading">宫门内外，九处地点等你探访。</div>
+        </div>
+        <aside class="location-card" id="locationCard">
+          <h3 id="locationName">选择一处地点</h3>
+          <p class="location-desc" id="locationDesc">点击地图上的宫苑，查看今日传闻与可进行的行动。</p>
+          <div id="locationEvent" class="location-event" hidden></div>
+          <div id="locationActions"></div>
+        </aside>
+      </div>
+    </section>
+    <section class="layout" id="layout">
       <aside class="panel">
         <div class="panel-heading">人物命数</div>
         <div class="profile">
@@ -317,6 +414,7 @@
           <div class="player-name">许清漪</div>
           <div class="rank" id="rank">答应 · 初入宫廷</div>
           <div class="origin" id="originLabel">书香门第</div>
+          <div class="trait" id="traitLabel">命格：待定</div>
         </div>
         <div class="stats">
           <div class="stat"><div class="stat-label"><span>声望</span><b id="fameValue"></b></div><div class="meter"><i id="fameMeter"></i></div></div>
@@ -358,6 +456,7 @@
 
   <nav class="mobile-nav" id="mobileNav" hidden aria-label="游戏导航">
     <button class="active" data-mobile="story" type="button"><span>📜</span>剧情</button>
+    <button data-mobile="map" type="button"><span>🗺️</span>地图</button>
     <button data-mobile="people" type="button"><span>🌸</span>人物</button>
     <button data-mobile="bag" type="button"><span>🎐</span>行囊</button>
     <button data-mobile="journal" type="button"><span>📖</span>宫志</button>
@@ -377,6 +476,14 @@
         general: { name: "将门之后", desc: "安康 +15，危急时更沉着", stats: { health: 15 }, item: "旧日护身符" },
         merchant: { name: "商贾千金", desc: "银两 +25，打点宫人更从容", stats: { silver: 25 }, item: "一匣碎银" }
       };
+      const traits = [
+        { id: "observant", name: "玲珑心窍", desc: "心计 +8", stats: { wit: 8 } },
+        { id: "resilient", name: "沉稳坚韧", desc: "安康 +10", stats: { health: 10 } },
+        { id: "charming", name: "眉目生辉", desc: "圣眷 +8", stats: { favor: 8 } },
+        { id: "popular", name: "八面玲珑", desc: "初始人缘 +4", stats: {}, relation: 4 },
+        { id: "fortunate", name: "福星高照", desc: "银两 +10，声望 +4", stats: { silver: 10, fame: 4 } },
+        { id: "scholar", name: "过目不忘", desc: "线索 +1，心计 +4", stats: { wit: 4 }, clues: 1 }
+      ];
       const characters = [
         { id: "emperor", name: "景和帝", face: "♛", title: "九五之尊", note: "喜静，厌被算计" },
         { id: "shu", name: "舒贵嫔", face: "❀", title: "眼下的风头人物", note: "笑意温柔，心思难测" },
@@ -397,6 +504,181 @@
         book: { name: "父亲的旧书信", icon: "信", note: "信中教你：看人先看他不说什么。" },
         note: { name: "密呈底稿", icon: "密", note: "一份足以翻转局势的证词。" }
       };
+
+      const activity = (title, detail, outcomes) => ({ title, detail, outcomes });
+      const locations = [
+        {
+          id: "frontHall", name: "凤仪殿", icon: "殿", x: 50, y: 13,
+          desc: "晨昏请安之地。话未出口，眼神已经先交锋。",
+          rumor: "今日传闻：太后正在打听一支失传的旧曲。",
+          actions: [
+            activity("旁听晨间请安", "听听各宫近来的风向。", [
+              { text: "你听见舒贵嫔提起旧曲，像是在试探太后的喜好。", delta: { wit: 3 }, rel: { dowager: 2 }, clue: 1 },
+              { text: "众人谈笑之间，何姑姑悄悄告诉你一条宫规。", delta: { fame: 2, health: 2 }, rel: { he: 3 } }
+            ]),
+            activity("向太后问安", "讲究分寸，有时比珍宝更讨喜。", [
+              { text: "太后问了你的家世，临走时留你喝了一盏茶。", delta: { favor: 4 }, rel: { dowager: 4 } },
+              { text: "太后夸你气色不错，赏了些药材。", delta: { health: 5, fame: 2 }, rel: { dowager: 2 }, gain: ["jade"] }
+            ]),
+            activity("为宫人解围", "小小善举也可能传到贵人耳中。", [
+              { text: "你替一名宫女说了公道话，她记下了你的恩情。", delta: { fame: 4 }, rel: { he: 3 } },
+              { text: "被你解围的宫人来自沈美人宫中，送来一句谢意。", rel: { shen: 4 }, delta: { favor: 2 } }
+            ])
+          ]
+        },
+        {
+          id: "imperialGarden", name: "御花园", icon: "花", x: 25, y: 31,
+          desc: "花木繁盛，最适合偶遇，也最适合被人看见。",
+          rumor: "今日传闻：荷塘边的石凳下藏着一张旧纸条。",
+          actions: [
+            activity("沿荷塘散步", "放慢脚步，留意亭台间的低语。", [
+              { text: "你听见两名宫女议论账册调换的旧事。", clue: 1, delta: { wit: 2 } },
+              { text: "江嫔邀你同游，两人谈到宫中几处隐秘小径。", rel: { jiang: 4 }, delta: { wit: 2 } }
+            ]),
+            activity("采一枝时花", "亲手挑选一枝花，送给值得的人。", [
+              { text: "你把花送给沈美人，她难得露出笑意。", rel: { shen: 5 }, gain: ["flower"] },
+              { text: "你将花插在窗前，清香引来皇帝驻足。", delta: { favor: 4 }, rel: { emperor: 3 } }
+            ]),
+            activity("寻访旧纸条", "凭心计寻找被忽略的角落。", [
+              { text: "石凳下找到一片写着日期的纸，正是旧案发生那天。", clue: 1, gain: ["letter"] },
+              { text: "你发现有人刚来过，留下半枚内务府印记。", delta: { wit: 4 }, gain: ["ledger"] }
+            ])
+          ]
+        },
+        {
+          id: "infirmary", name: "太医院", icon: "药", x: 75, y: 31,
+          desc: "药香常年不散。宫中许多秘密，都藏在药方和脉案里。",
+          rumor: "今日传闻：一味药材的出库记录与病案对不上。",
+          actions: [
+            activity("替宫人送药", "跑一趟腿，换一份人情。", [
+              { text: "太医感谢你及时送药，替你调了安神方。", delta: { health: 8 }, rel: { he: 2 } },
+              { text: "病中的小宫女告诉你，她曾看见有人夜里去西廊。", clue: 1, rel: { he: 3 } }
+            ]),
+            activity("请太医诊脉", "照料自己，留得青山在。", [
+              { text: "太医嘱你少思多眠，开了一帖温补药。", delta: { health: 10 } },
+              { text: "脉案显示你近来操劳，太医给了你一份调养方。", delta: { health: 7, wit: 1 } }
+            ]),
+            activity("查阅旧药簿", "药簿里也许记着旧案中的人名。", [
+              { text: "药簿有一笔旧伤药的领用记录，领药人姓沈。", clue: 1, rel: { shen: 2 } },
+              { text: "几味安神药被送往舒贵嫔宫中，时间恰好对得上。", clue: 1, delta: { wit: 2 } }
+            ])
+          ]
+        },
+        {
+          id: "library", name: "藏书阁", icon: "书", x: 25, y: 50,
+          desc: "卷帙浩繁，旧朝档案与宫中旧闻都可能藏在书页之间。",
+          rumor: "今日传闻：有一本旧名册被放错了书架。",
+          actions: [
+            activity("查阅宫中旧例", "以往案例也许能教你避开陷阱。", [
+              { text: "你找到一条先例，知道怎样申诉才不牵连旁人。", delta: { wit: 5, fame: 2 } },
+              { text: "一册礼制旧书夹着太后年轻时写的诗。", delta: { favor: 3 }, rel: { dowager: 2 } }
+            ]),
+            activity("翻找旧名册", "认真比对，寻找被删改的名字。", [
+              { text: "旧名册上两处墨迹深浅不同，像是后来补写。", clue: 1, gain: ["ledger"] },
+              { text: "你发现被涂掉的名字与沈家旧案有关。", clue: 1, rel: { shen: 3 } }
+            ]),
+            activity("抄录诗词", "诗书怡情，也能留下好名声。", [
+              { text: "你抄的一阕词被皇帝看到，获赞清雅。", delta: { favor: 4, wit: 2 }, rel: { emperor: 2 } },
+              { text: "你在书页边写下批注，值守女官对你另眼相看。", delta: { fame: 4, wit: 2 } }
+            ])
+          ]
+        },
+        {
+          id: "accounts", name: "内务府", icon: "账", x: 50, y: 50,
+          desc: "赏银、名册与宫人调度都从这里经过，银钱之外尽是人情。",
+          rumor: "今日传闻：新到的一批绸缎少了两匹。",
+          actions: [
+            activity("核对赏银账目", "看清银两的去处，可能会发现线索。", [
+              { text: "一笔赏银被分成数次支取，账面看似平整。", clue: 1, delta: { wit: 3 } },
+              { text: "你查到旧案相关的支出被挪到了别宫名下。", clue: 1, gain: ["ledger"] }
+            ]),
+            activity("打点管事太监", "银钱换消息，消息也会反过来找你。", [
+              { text: "管事收下心意，告诉你近期宫门值守的变化。", delta: { silver: -5, wit: 4 }, clue: 1 },
+              { text: "对方没收银子，只提醒你留意西廊的巡夜时辰。", delta: { silver: -2, wit: 2 }, rel: { sun: 2 } }
+            ]),
+            activity("接济缺衣宫人", "解燃眉之急，换来可信的耳目。", [
+              { text: "你出钱替宫人置办冬衣，几人愿意替你留意动静。", delta: { silver: -6, fame: 5 }, rel: { he: 3 } },
+              { text: "一名宫人递来被裁错的布料样本，上头有独特绣纹。", delta: { silver: -3 }, clue: 1 }
+            ])
+          ]
+        },
+        {
+          id: "wardrobe", name: "尚衣局", icon: "绣", x: 75, y: 50,
+          desc: "针线细密，衣冠是礼数，也是无声的立场。",
+          rumor: "今日传闻：一件礼服的绣纹与旧宫牌上的刻痕相似。",
+          actions: [
+            activity("试穿新制宫装", "端庄得体，也许能赢得目光。", [
+              { text: "新衣衬得你气度从容，皇帝多看了你一眼。", delta: { favor: 5 }, rel: { emperor: 2 } },
+              { text: "太后称赞你的衣着合礼，宫人也不敢再轻慢。", delta: { fame: 4 }, rel: { dowager: 2 } }
+            ]),
+            activity("帮忙赶制衣裳", "亲手做些小事，结识尚衣局的人。", [
+              { text: "尚衣局掌事教你辨认几种宫中专用绣线。", delta: { wit: 3 }, rel: { he: 2 } },
+              { text: "你替一位宫女补好衣袖，她给你看了一段旧绣样。", gain: ["flower"], clue: 1 }
+            ]),
+            activity("查问旧绣样", "一道纹样可能连接着旧人旧事。", [
+              { text: "旧绣样上的纹路，与青玉宫牌背后的刻痕相同。", clue: 1, delta: { wit: 3 } },
+              { text: "掌事认出那是舒贵嫔母家常用的纹样。", clue: 1, delta: { fame: 2 } }
+            ])
+          ]
+        },
+        {
+          id: "corridor", name: "西长街", icon: "廊", x: 12, y: 70,
+          desc: "宫墙间最容易传话的地方，巡夜脚步也最容易被记住。",
+          rumor: "今日传闻：昨夜有人在西廊遗落一枚铜扣。",
+          actions: [
+            activity("留意巡夜路线", "记下换岗时辰，往后行事更从容。", [
+              { text: "你记下了夜巡换班的间隙，心中多了几分把握。", delta: { wit: 4 }, clue: 1 },
+              { text: "巡夜侍卫认得你，告诉你昨夜有个内侍行迹可疑。", rel: { emperor: 2 }, clue: 1 }
+            ]),
+            activity("寻找遗落铜扣", "沿墙根仔细找找，或许有人留下证据。", [
+              { text: "铜扣上刻着内务府编号，能对上旧档。", gain: ["ledger"], clue: 1 },
+              { text: "你找到一枚不属于宫女衣饰的铜扣。", clue: 1, delta: { wit: 2 } }
+            ]),
+            activity("在长街散心", "走一走，缓一缓连日紧绷的心绪。", [
+              { text: "夜风吹散了烦闷，你睡意渐浓。", delta: { health: 8 } },
+              { text: "江嫔陪你走了一段，提起自己早年受过的委屈。", delta: { health: 4 }, rel: { jiang: 5 } }
+            ])
+          ]
+        },
+        {
+          id: "sideHall", name: "偏殿佛堂", icon: "香", x: 88, y: 31,
+          desc: "香火安静，许多人把不敢说的话留在这里。",
+          rumor: "今日传闻：佛龛旁多了一串无主的断线佛珠。",
+          actions: [
+            activity("上香祈愿", "求一份心安，也求一个清明的念头。", [
+              { text: "你静坐片刻，安康渐复，心中的结也松了一些。", delta: { health: 7, wit: 2 } },
+              { text: "太后身边的女官与你同殿焚香，记住了你的礼数。", rel: { dowager: 4 }, delta: { favor: 2 } }
+            ]),
+            activity("整理香案", "帮忙做事，换来一段闲谈。", [
+              { text: "老宫人说起一位被冤枉的宫女，正与旧案有关。", clue: 1, delta: { fame: 2 } },
+              { text: "香案下发现一张无人认领的旧祈福笺。", gain: ["letter"], clue: 1 }
+            ]),
+            activity("寻问断线佛珠", "认出珠子的主人，也许就能多一条线索。", [
+              { text: "沈美人认出了佛珠，终于愿意与你多说几句。", rel: { shen: 5 }, clue: 1 },
+              { text: "何姑姑说佛珠属于已故女官，曾保管过旧账册。", rel: { he: 3 }, clue: 1 }
+            ])
+          ]
+        },
+        {
+          id: "palaceGate", name: "宫门驿道", icon: "门", x: 50, y: 88,
+          desc: "一道门隔开宫墙内外。家书与口信，都要经过层层盘问。",
+          rumor: "今日传闻：驿卒带来一封没有署名的家书。",
+          actions: [
+            activity("托人送一封家书", "花些银钱，问问家里的近况。", [
+              { text: "家中回信报了平安，还附上一句旧案中的人名。", delta: { silver: -5 }, clue: 1, flag: "familySafe" },
+              { text: "家人托驿卒带来些银两，嘱你照顾好自己。", delta: { silver: 8 }, flag: "familySafe" }
+            ]),
+            activity("询问宫外消息", "不问朝堂大事，只问故乡与旧人。", [
+              { text: "你得知父亲旧部已搬离原籍，暂时避开风头。", delta: { silver: -2 }, flag: "familySafe", rel: { sun: 2 } },
+              { text: "驿卒认出你家旧印，额外递来一份旧信。", gain: ["book"], delta: { silver: -2 } }
+            ]),
+            activity("接济往来驿卒", "一点银钱，也许能换来长久便利。", [
+              { text: "驿卒感念你的照拂，答应替你留意家中消息。", delta: { silver: -4 }, rel: { sun: 5 } },
+              { text: "你替驿卒垫了药钱，对方送来一张宫门通行旧图。", delta: { silver: -3, wit: 2 }, clue: 1 }
+            ])
+          ]
+        }
+      ];
 
       const scenes = [
         {
@@ -547,12 +829,15 @@
       let state = null;
       let activeTab = "people";
       let activeMobile = "story";
+      let activeView = "story";
       let toastTimer;
       const $ = id => document.getElementById(id);
       const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+      const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
       const safeSave = () => {
         try {
           localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+          savedGame = JSON.parse(JSON.stringify(state));
           return true;
         } catch (error) {
           console.error("保存失败", error);
@@ -563,14 +848,30 @@
       const loadSave = () => {
         try {
           const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
-          if (saved && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < scenes.length && saved.relations && saved.flags && Array.isArray(saved.inventory)) return saved;
+          if (saved && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < scenes.length && saved.relations && saved.flags && Array.isArray(saved.inventory)) {
+            saved.version = 3;
+            saved.ap = Number.isInteger(saved.ap) ? clamp(saved.ap, 0, 3) : 3;
+            saved.day = Number.isInteger(saved.day) && saved.day > 0 ? saved.day : 1;
+            saved.trait = traits.some(trait => trait.id === saved.trait) ? saved.trait : "observant";
+            saved.visitedToday = Array.isArray(saved.visitedToday) ? saved.visitedToday.filter(id => locations.some(location => location.id === id)) : [];
+            saved.selectedLocation = locations.some(location => location.id === saved.selectedLocation) ? saved.selectedLocation : locations[0].id;
+            saved.journal = Array.isArray(saved.journal) ? saved.journal : [];
+            for (const [key, max] of [["fame",150],["favor",100],["health",100],["wit",100],["silver",150],["clues",99]]) {
+              saved[key] = Number.isFinite(saved[key]) ? clamp(saved[key], 0, max) : 0;
+            }
+            saved.ended = Boolean(saved.ended);
+            for (const person of characters) {
+              if (!Number.isFinite(saved.relations[person.id])) saved.relations[person.id] = 0;
+            }
+            return saved;
+          }
           return null;
         } catch (error) {
           console.warn("读取存档失败，将开始新游戏", error);
           return null;
         }
       };
-      const savedGame = loadSave();
+      let savedGame = loadSave();
       const esc = text => String(text).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
       function showToast(message) {
         const toast = $("toast");
@@ -587,6 +888,8 @@
       function titleScreen() {
         $("game").hidden = true;
         $("mobileNav").hidden = true;
+        $("mapView").hidden = true;
+        $("layout").hidden = true;
         const continueButton = savedGame && !savedGame.ended
           ? '<button class="modal-button" id="continueGame">续写旧梦</button>' : "";
         const endingButton = savedGame && savedGame.ended
@@ -594,7 +897,7 @@
         openModal(`
           <div class="modal-seal"><span>宫</span></div>
           <h2>紫禁风云</h2>
-          <p>十三回宫廷物语。你可以结交盟友、追查旧案、守护家人，或亲手选择另一条人生。</p>
+          <p>十三回主线、九处宫廷地图、每日三点行动。探索与随机命格会让每次入宫都不相同。</p>
           ${continueButton}${endingButton}
           <h3 style="margin:22px 0 9px;color:#806a45;font-size:13px;font-weight:400;letter-spacing:3px">选择你的出身</h3>
           <div class="origins">
@@ -602,32 +905,43 @@
             <button class="origin-button" data-origin="general"><b>将门之后</b><small>${origins.general.desc}</small></button>
             <button class="origin-button" data-origin="merchant"><b>商贾千金</b><small>${origins.merchant.desc}</small></button>
           </div>
-          <p style="font-size:10px">选择会影响初始属性与可用策略；进度会自动保存在本机。</p>
+          <p style="font-size:10px">属性每局随机生成，出身与随机命格会带来不同加成；进度自动保存在本机。</p>
         `);
         document.querySelectorAll("[data-origin]").forEach(button => button.onclick = () => newGame(button.dataset.origin));
         const resume = $("continueGame");
-        if (resume) resume.onclick = () => { state = savedGame; enterGame(); };
+        if (resume) resume.onclick = () => { state = savedGame; enterGame(); safeSave(); };
         const ending = $("viewEnding");
         if (ending) ending.onclick = () => showEnding(savedGame.ending);
       }
       function newGame(originId) {
         const origin = origins[originId];
+        const trait = traits[randomInt(0, traits.length - 1)];
         state = {
-          version: 2, index: 0, origin: originId, fame: 18, favor: 16,
-          health: 78, wit: 22, silver: 22, clues: 0, relations: {},
+          version: 3, index: 0, origin: originId, trait: trait.id,
+          fame: randomInt(14, 25), favor: randomInt(10, 23),
+          health: randomInt(65, 84), wit: randomInt(12, 30),
+          silver: randomInt(17, 34), clues: trait.clues || 0,
+          ap: 3, day: 1, visitedToday: [], selectedLocation: "frontHall", relations: {},
           inventory: [origin.item], flags: {}, journal: ["你以" + origin.name + "之身入宫。"],
           ended: false, ending: null
         };
         for (const [key, value] of Object.entries(origin.stats)) state[key] += value;
-        characters.forEach(character => state.relations[character.id] = character.id === "he" ? 5 : 0);
+        for (const [key, value] of Object.entries(trait.stats)) state[key] += value;
+        characters.forEach(character => state.relations[character.id] = (character.id === "he" ? 5 : 0) + (trait.relation || 0));
+        state.journal.unshift(`此局命格为「${trait.name}」，初始属性由命数掷定。`);
         enterGame();
-        showToast("新篇已启，选择将留下回响");
+        safeSave();
+        showToast(`命格「${trait.name}」已定，今日有 3 点行动`);
       }
       function enterGame() {
         $("overlay").classList.add("hidden");
         $("game").hidden = false;
         $("mobileNav").hidden = false;
+        activeView = "story";
+        $("mapView").hidden = true;
+        $("layout").hidden = false;
         activeTab = "people";
+        activeMobile = "story";
         render();
       }
       function addJournal(text) {
@@ -659,7 +973,8 @@
         return true;
       }
       function applyChoice(choice) {
-        if (state.ended || !requirement(choice) || (choice.cost || 0) > state.silver) return;
+        if (state.ended || state.ap < 1 || !requirement(choice) || (choice.cost || 0) > state.silver) return;
+        state.ap--;
         if (choice.delta) for (const [key, value] of Object.entries(choice.delta)) state[key] = (state[key] || 0) + value;
         if (choice.rel) for (const [key, value] of Object.entries(choice.rel)) state.relations[key] = clamp((state.relations[key] || 0) + value, -50, 100);
         if (choice.flag) state.flags[choice.flag] = true;
@@ -676,7 +991,7 @@
         if (state.flags.chooseFreedom || state.flags.chooseHome) {
           state.ended = true;
           state.ending = state.flags.chooseFreedom ? "free" : "home";
-        } else         if (state.index === scenes.length - 1) {
+        } else if (state.index === scenes.length - 1) {
           state.ended = true;
           state.ending = getEnding();
         } else {
@@ -685,7 +1000,105 @@
         safeSave();
         render();
         if (state.ended) setTimeout(() => showEnding(state.ending), 250);
-        else showToast("已记下这次选择");
+        else showToast(state.ap > 0 ? `剧情推进，尚余 ${state.ap} 点行动` : "剧情推进。行动点已用尽，可歇息恢复");
+      }
+      function selectLocation(locationId) {
+        if (!locations.some(location => location.id === locationId)) return;
+        state.selectedLocation = locationId;
+        renderMap();
+      }
+      function applyActivity(location, action) {
+        if (state.ended || state.ap < 1 || state.visitedToday.includes(location.id)) return;
+        const requiredSilver = Math.max(0, ...action.outcomes.map(outcome => -(outcome.delta?.silver || 0)));
+        if (state.silver < requiredSilver) {
+          showToast(`至少需要 ${requiredSilver} 两银子才能进行这项行动`);
+          return;
+        }
+        const outcome = action.outcomes[randomInt(0, action.outcomes.length - 1)];
+        state.ap--;
+        state.visitedToday.push(location.id);
+        for (const [key, value] of Object.entries(outcome.delta || {})) {
+          state[key] = (state[key] || 0) + value;
+        }
+        for (const [key, value] of Object.entries(outcome.rel || {})) {
+          state.relations[key] = clamp((state.relations[key] || 0) + value, -50, 100);
+        }
+        if (outcome.gain) {
+          for (const item of outcome.gain) if (!state.inventory.includes(item)) state.inventory.push(item);
+        }
+        if (outcome.clue) state.clues += outcome.clue;
+        if (outcome.flag) state.flags[outcome.flag] = true;
+        for (const [key, max] of [["fame",150],["favor",100],["health",100],["wit",100],["silver",150],["clues",99]]) {
+          state[key] = clamp(state[key], 0, max);
+        }
+        addJournal(`第${state.day}日 · ${location.name}：${outcome.text}`);
+        safeSave();
+        render();
+        if (state.ap === 0) showToast(`${outcome.text} 今日行动点已用尽，可歇息`);
+        else showToast(`${outcome.text} 尚余 ${state.ap} 点行动`);
+      }
+      function renderMap() {
+        if (!state) return;
+        const canvas = $("mapCanvas");
+        canvas.querySelectorAll(".map-node").forEach(node => node.remove());
+        $("mapLoading").hidden = true;
+        for (const location of locations) {
+          const node = document.createElement("button");
+          node.type = "button";
+          node.className = `map-node${location.id === state.selectedLocation ? " selected" : ""}${state.visitedToday.includes(location.id) ? " visited" : ""}`;
+          node.style.left = `${location.x}%`;
+          node.style.top = `${location.y}%`;
+          node.setAttribute("aria-label", `${location.name}${state.visitedToday.includes(location.id) ? "，今日已探访" : ""}`);
+          node.innerHTML = `<span class="map-node-icon">${esc(location.icon)}</span><span class="map-node-name">${esc(location.name)}</span>`;
+          node.onclick = () => selectLocation(location.id);
+          canvas.append(node);
+        }
+        const location = locations.find(entry => entry.id === state.selectedLocation) || locations[0];
+        $("locationName").textContent = location.name;
+        $("locationDesc").textContent = location.desc;
+        $("locationEvent").textContent = location.rumor;
+        $("locationEvent").hidden = false;
+        const actionHost = $("locationActions");
+        if (state.visitedToday.includes(location.id)) {
+          actionHost.innerHTML = '<div class="map-empty">今日已在此处探访过。<br>歇息换日后，可以再次前来。</div>';
+          return;
+        }
+        actionHost.replaceChildren();
+        location.actions.forEach(action => {
+          const requiredSilver = Math.max(0, ...action.outcomes.map(outcome => -(outcome.delta?.silver || 0)));
+          const disabled = state.ended || state.ap < 1 || state.silver < requiredSilver;
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "location-action";
+          button.disabled = disabled;
+          const name = document.createElement("b");
+          name.textContent = action.title;
+          const detail = document.createElement("small");
+          detail.textContent = state.ended ? "本局已结束" : state.ap < 1 ? "行动点不足，请歇息恢复" : state.silver < requiredSilver ? `需要至少 ${requiredSilver} 两银子` : action.detail;
+          button.append(name, detail);
+          button.onclick = () => applyActivity(location, action);
+          actionHost.append(button);
+        });
+      }
+      function setView(view) {
+        activeView = view === "map" ? "map" : "story";
+        $("mapView").hidden = activeView !== "map";
+        $("layout").hidden = activeView !== "story";
+        $("mapButton").textContent = activeView === "map" ? "返回剧情" : "宫廷地图";
+        activeMobile = activeView === "map" ? "map" : "story";
+        renderDetail();
+        if (activeView === "map") renderMap();
+      }
+      function restForNewDay() {
+        if (!state || state.ended || state.ap > 0) return;
+        state.day++;
+        state.ap = 3;
+        state.visitedToday = [];
+        state.health = clamp(state.health + 4, 0, 100);
+        addJournal(`第${state.day}日 · 一夜歇息后，恢复了行动点与些许安康。`);
+        safeSave();
+        render();
+        showToast(`新的一日开始，行动点恢复为 3，安康 +4`);
       }
       function getEnding() {
         if (state.flags.finalJustice && state.fame >= 55) return "justice";
@@ -722,11 +1135,15 @@
         if (!state) return;
         const scene = scenes[state.index];
         const origin = origins[state.origin] || origins.scholar;
+        const trait = traits.find(entry => entry.id === state.trait) || traits[0];
         $("chapterName").textContent = `第${["一","二","三","四","五","六"][scene.chapter]}章`;
-        $("progressLabel").textContent = `宫廷物语 ${state.index + 1} / ${scenes.length}`;
+        $("progressLabel").textContent = `第${state.day}日 · 主线 ${state.index + 1}/${scenes.length}`;
         $("progressBar").style.width = `${((state.index + 1) / scenes.length) * 100}%`;
         $("originLabel").textContent = origin.name;
+        $("traitLabel").textContent = `命格：${trait.name}`;
         $("rank").textContent = rankName();
+        $("apValue").textContent = state.ap;
+        $("restButton").disabled = state.ap > 0 || state.ended;
         const metrics = [["fame",150],["favor",100],["health",100],["wit",100]];
         for (const [key,max] of metrics) {
           $(`${key}Value`).textContent = state[key];
@@ -741,7 +1158,7 @@
         const choiceHost = $("choices");
         choiceHost.replaceChildren();
         scene.choices.forEach(choice => {
-          const available = !state.ended && requirement(choice) && (choice.cost || 0) <= state.silver;
+          const available = !state.ended && state.ap > 0 && requirement(choice) && (choice.cost || 0) <= state.silver;
           const button = document.createElement("button");
           button.type = "button";
           button.className = `choice${available ? "" : " locked"}`;
@@ -749,7 +1166,7 @@
           const title = document.createElement("strong");
           title.textContent = choice.title;
           const text = document.createElement("span");
-          text.textContent = available ? choice.text : (choice.lockedText || (choice.cost ? `需要银两 ${choice.cost}，你目前有 ${state.silver}` : choice.text));
+          text.textContent = available ? choice.text : state.ended ? "本局已结束" : state.ap < 1 ? "行动点不足，请歇息恢复" : (choice.lockedText || (choice.cost ? `需要银两 ${choice.cost}，你目前有 ${state.silver}` : choice.text));
           const effect = document.createElement("span");
           effect.className = "effect";
           effect.textContent = available ? choice.effect : "此选项暂不可用";
@@ -758,6 +1175,7 @@
           choiceHost.append(button);
         });
         renderDetail();
+        if (activeView === "map") renderMap();
       }
       function renderDetail() {
         document.querySelectorAll(".tab").forEach(button => button.classList.toggle("active", button.dataset.tab === activeTab));
@@ -784,6 +1202,11 @@
         }
       }
       function selectTab(tab) {
+        if (tab === "map") {
+          setView("map");
+          return;
+        }
+        setView("story");
         if (tab === "story") {
           activeMobile = "story";
           renderDetail();
@@ -798,6 +1221,9 @@
 
       document.querySelectorAll(".tab").forEach(button => button.onclick = () => selectTab(button.dataset.tab));
       document.querySelectorAll("[data-mobile]").forEach(button => button.onclick = () => selectTab(button.dataset.mobile));
+      $("mapButton").onclick = () => setView(activeView === "map" ? "story" : "map");
+      $("storyButton").onclick = () => setView("story");
+      $("restButton").onclick = restForNewDay;
       $("saveButton").onclick = () => {
         if (safeSave()) showToast("宫中记事已保存，可随时续写");
       };
