@@ -405,12 +405,12 @@
       <span class="chapter-name" id="chapterName">第一章</span>
       <div class="progress"><i id="progressBar"></i></div>
       <span class="progress-label" id="progressLabel">宫廷物语 1 / 13</span>
-      <span class="action-points">行动 <b id="apValue">3</b>/<span id="apMax">3</span></span>
+      <span class="action-points">探索体力 <b id="apValue">3</b>/<span id="apMax">3</span></span>
       <button class="rest-button" id="restButton" type="button" disabled>歇息</button>
     </div>
     <section class="panel map-panel" id="mapView" hidden>
       <header class="map-heading">
-        <div><h2>紫禁宫廷舆图</h2><p>走访宫中各处，听风、寻物、结交人心。每处每日可探访一次。</p></div>
+        <div><h2>紫禁宫廷舆图</h2><p>走访宫中各处，听风、寻物、结交人心。每轮歇息之间，每处只能探访一次。</p></div>
         <button class="top-button" id="storyButton" type="button">返回剧情</button>
       </header>
       <div class="map-layout">
@@ -459,7 +459,7 @@
           <h2 class="story-title" id="storyTitle"></h2>
           <p class="story-text" id="storyText"></p>
         </article>
-        <div class="decision-head"><span>你会如何应对？</span><small>每个选择都会留下回响</small></div>
+        <div class="decision-head"><span>你会如何应对？</span><small>主线不耗体力 · 地图探索消耗 1 点</small></div>
         <div class="choices" id="choices"></div>
       </section>
 
@@ -949,7 +949,7 @@
         openModal(`
           <div class="modal-seal"><span>宫</span></div>
           <h2>紫禁风云</h2>
-          <p>殿选开局、十三回主线、九处宫廷地图。每次行动都由你选择，每局命格与属性各不相同。</p>
+          <p>殿选开局、十三回主线、九处宫廷地图。体力只限制地图探索，不会卡住主线。</p>
           ${continueButton}${endingButton}
           <h3 style="margin:22px 0 9px;color:#806a45;font-size:13px;font-weight:400;letter-spacing:3px">选择你的出身</h3>
           <div class="origins">
@@ -1030,8 +1030,7 @@
         return true;
       }
       function applyChoice(choice) {
-        if (state.ended || state.ap < 1 || !requirement(choice) || (choice.cost || 0) > state.silver) return;
-        state.ap--;
+        if (state.ended || !requirement(choice) || (choice.cost || 0) > state.silver) return;
         if (choice.delta) for (const [key, value] of Object.entries(choice.delta)) state[key] = (state[key] || 0) + value;
         if (choice.rel) for (const [key, value] of Object.entries(choice.rel)) state.relations[key] = clamp((state.relations[key] || 0) + value, -50, 100);
         if (choice.flag) state.flags[choice.flag] = true;
@@ -1058,7 +1057,7 @@
         safeSave();
         render();
         if (state.ended) setTimeout(() => showEnding(state.ending), 250);
-        else showToast(state.ap > 0 ? `剧情推进，尚余 ${state.ap} 点行动` : "剧情推进。行动点已用尽，可歇息恢复");
+        else showToast(state.ap > 0 ? `剧情推进 · 还可进行 ${state.ap} 次地图探索` : "剧情继续推进；地图探索体力耗尽，可歇息恢复");
       }
       function selectLocation(locationId) {
         if (!locations.some(location => location.id === locationId)) return;
@@ -1104,11 +1103,11 @@
         for (const [key, max] of [["fame",150],["favor",100],["health",100],["wit",100],["silver",150],["clues",99]]) {
           state[key] = clamp(state[key], 0, max);
         }
-        addJournal(`第${state.day}日 · ${location.name}：${outcome.text}`);
+        addJournal(`第${state.day}轮探索 · ${location.name}：${outcome.text}`);
         safeSave();
         render();
-        if (state.ap === 0) showToast(`${outcome.text} 今日行动点已用尽，可歇息`);
-        else showToast(`${outcome.text} 尚余 ${state.ap} 点行动`);
+        if (state.ap === 0) showToast(`${outcome.text} 地图探索体力已用尽，可歇息`);
+        else showToast(`${outcome.text} 尚余 ${state.ap} 点探索体力`);
       }
       function renderMap() {
         if (!state) return;
@@ -1121,7 +1120,7 @@
           node.className = `map-node${location.id === state.selectedLocation ? " selected" : ""}${state.visitedToday.includes(location.id) ? " visited" : ""}`;
           node.style.left = `${location.x}%`;
           node.style.top = `${location.y}%`;
-          node.setAttribute("aria-label", `${location.name}${state.visitedToday.includes(location.id) ? "，今日已探访" : ""}`);
+          node.setAttribute("aria-label", `${location.name}${state.visitedToday.includes(location.id) ? "，本轮已探访" : ""}`);
           node.innerHTML = `<span class="map-node-icon">${esc(location.icon)}</span><span class="map-node-name">${esc(location.name)}</span>`;
           node.onclick = () => selectLocation(location.id);
           canvas.append(node);
@@ -1134,7 +1133,7 @@
         const actionHost = $("locationActions");
         if (state.visitedToday.includes(location.id)) {
           selectedActivityIndex = null;
-          actionHost.innerHTML = '<div class="map-empty">今日已在此处探访过。<br>歇息换日后，可以再次前来。</div>';
+          actionHost.innerHTML = '<div class="map-empty">本轮已在此处探访过。<br>歇息恢复体力后，可以再次前来。</div>';
           return;
         }
         actionHost.replaceChildren();
@@ -1148,7 +1147,7 @@
           actionHost.append(back);
           const prompt = document.createElement("div");
           prompt.className = "location-event";
-          prompt.textContent = `${action.title}：选择你要采取的做法（消耗 1 点行动）`;
+          prompt.textContent = `${action.title}：选择你要采取的做法（消耗 1 点探索体力）`;
           actionHost.append(prompt);
           action.outcomes.forEach(outcome => {
             const requiredSilver = Math.max(0, -(outcome.delta?.silver || 0));
@@ -1160,7 +1159,7 @@
             const description = document.createElement("b");
             description.textContent = outcome.text;
             const details = document.createElement("small");
-            details.textContent = state.ended ? "本局已结束" : state.ap < 1 ? "行动点不足，请歇息恢复" : state.silver < requiredSilver ? `需要银两 ${requiredSilver}` : outcomeSummary(outcome);
+            details.textContent = state.ended ? "本局已结束" : state.ap < 1 ? "探索体力不足，歇息后恢复" : state.silver < requiredSilver ? `需要银两 ${requiredSilver}` : outcomeSummary(outcome);
             button.append(description, details);
             button.onclick = () => applyActivity(location, action, outcome);
             actionHost.append(button);
@@ -1177,7 +1176,7 @@
           const name = document.createElement("b");
           name.textContent = action.title;
           const detail = document.createElement("small");
-          detail.textContent = state.ended ? "本局已结束" : state.ap < 1 ? "行动点不足，请歇息恢复" : state.silver < minimumSilver ? `需要至少 ${minimumSilver} 两银子` : `${action.detail} · 消耗 1 行动点，之后由你决定结果`;
+          detail.textContent = state.ended ? "本局已结束" : state.ap < 1 ? "探索体力不足，歇息后恢复" : state.silver < minimumSilver ? `需要至少 ${minimumSilver} 两银子` : `${action.detail} · 消耗 1 点探索体力`;
           button.append(name, detail);
           button.onclick = () => { selectedActivityIndex = index; renderMap(); };
           actionHost.append(button);
@@ -1200,10 +1199,10 @@
         state.ap = 3;
         state.visitedToday = [];
         state.health = clamp(state.health + 4, 0, 100);
-        addJournal(`第${state.day}日 · 一夜歇息后，恢复了行动点与些许安康。`);
+        addJournal(`歇息恢复后，探索体力补满，也养回了些许安康。`);
         safeSave();
         render();
-        showToast(`新的一日开始，行动点恢复为 3，安康 +4`);
+        showToast(`歇息后探索体力恢复为 3，安康 +4`);
       }
       function getEnding() {
         if (state.flags.finalJustice && state.fame >= 55) return "justice";
@@ -1242,7 +1241,7 @@
         const origin = origins[state.origin] || origins.scholar;
         const trait = traits.find(entry => entry.id === state.trait) || traits[0];
         $("chapterName").textContent = `第${["一","二","三","四","五","六"][scene.chapter]}章`;
-        $("progressLabel").textContent = `第${state.day}日 · 主线 ${state.index + 1}/${scenes.length}`;
+        $("progressLabel").textContent = `主线 ${state.index + 1}/${scenes.length}`;
         $("progressBar").style.width = `${((state.index + 1) / scenes.length) * 100}%`;
         $("originLabel").textContent = origin.name;
         $("traitLabel").textContent = `命格：${trait.name}`;
@@ -1264,7 +1263,7 @@
         const choiceHost = $("choices");
         choiceHost.replaceChildren();
         scene.choices.forEach(choice => {
-          const available = !state.ended && state.ap > 0 && requirement(choice) && (choice.cost || 0) <= state.silver;
+          const available = !state.ended && requirement(choice) && (choice.cost || 0) <= state.silver;
           const button = document.createElement("button");
           button.type = "button";
           button.className = `choice${available ? "" : " locked"}`;
@@ -1272,10 +1271,10 @@
           const title = document.createElement("strong");
           title.textContent = choice.title;
           const text = document.createElement("span");
-          text.textContent = available ? choice.text : state.ended ? "本局已结束" : state.ap < 1 ? "行动点不足，请歇息恢复" : (choice.lockedText || (choice.cost ? `需要银两 ${choice.cost}，你目前有 ${state.silver}` : choice.text));
+          text.textContent = available ? choice.text : state.ended ? "本局已结束" : (choice.lockedText || (choice.cost ? `需要银两 ${choice.cost}，你目前有 ${state.silver}` : choice.text));
           const effect = document.createElement("span");
           effect.className = "effect";
-          effect.textContent = available ? `${choice.effect || ""} · 消耗 1 行动点` : "此选项暂不可用";
+          effect.textContent = available ? choice.effect || "" : "此选项暂不可用";
           button.append(title, text, effect);
           button.onclick = () => applyChoice(choice);
           choiceHost.append(button);
