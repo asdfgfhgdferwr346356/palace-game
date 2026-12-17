@@ -136,6 +136,11 @@
     }
     .objective b { display: block; margin-bottom: 4px; color: var(--red); }
     .story-panel { min-height: 620px; display: flex; flex-direction: column; }
+    .story-objective {
+      padding: 9px 14px; color: #70573d; background: #efe4c9;
+      border-bottom: 1px solid #d5c6a5; font-size: 11px; line-height: 1.5;
+    }
+    .story-objective b { margin-right: 7px; color: var(--red); }
     .story-card {
       position: relative; min-height: 230px; padding: 26px 30px 25px;
       overflow: hidden; color: #f9edd2;
@@ -261,6 +266,10 @@
     .location-action:disabled { opacity: .48; cursor: not-allowed; }
     .location-action b { display: block; color: #622e28; font-size: 12px; }
     .location-action small { display: block; margin-top: 4px; color: #817057; font-size: 10px; line-height: 1.5; }
+    .location-back {
+      margin: 0 0 5px; padding: 5px 0; color: #8f2633; background: transparent;
+      border: 0; font-size: 11px; cursor: pointer;
+    }
     .map-empty { padding: 30px 12px; text-align: center; color: #8a795e; font-size: 12px; line-height: 1.8; }
     .mobile-nav { display: none; }
     .toast {
@@ -312,13 +321,26 @@
       h1 { font-size: 20px; letter-spacing: 5px; }
       .tagline { display: none; }
       .top-button { padding: 7px 9px; font-size: 11px; }
+      .top-actions #mapButton, .top-actions #saveButton { display: none; }
       .chapter-line { height: 40px; gap: 8px; font-size: 11px; }
       .chapter-name { min-width: auto; }
       .progress-label { min-width: 55px; font-size: 10px; }
       .action-points { min-width: 52px; font-size: 10px; }
       .action-points b { font-size: 13px; }
       .rest-button { padding: 5px 6px; font-size: 10px; }
-      .layout { display: flex; flex-direction: column; gap: 11px; }
+      .layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 11px; }
+      .layout[data-mobile-screen="story"] > aside,
+      .layout[data-mobile-screen="story"] > .right-column,
+      .layout[data-mobile-screen="people"] > .story-panel,
+      .layout[data-mobile-screen="bag"] > .story-panel,
+      .layout[data-mobile-screen="journal"] > .story-panel { display: none; }
+      .layout[data-mobile-screen="people"] > aside:first-child { display: block; }
+      .layout[data-mobile-screen="bag"] > aside:first-child,
+      .layout[data-mobile-screen="journal"] > aside:first-child { display: none; }
+      .layout[data-mobile-screen="story"] > .story-panel { grid-column: 1; }
+      .layout[data-mobile-screen="people"] > .right-column,
+      .layout[data-mobile-screen="bag"] > .right-column,
+      .layout[data-mobile-screen="journal"] > .right-column { display: block; grid-column: 1; }
       .profile { display: grid; grid-template-columns: 67px 1fr; align-items: center; gap: 0 10px; padding: 12px; text-align: left; }
       .portrait { width: 61px; height: 61px; grid-row: 1 / 4; margin: 0; font-size: 30px; }
       .player-name { font-size: 16px; }
@@ -332,6 +354,7 @@
       .objective { margin-bottom: 11px; }
       .story-panel { min-height: auto; }
       .story-card { min-height: 0; padding: 20px 19px 18px; }
+      .story-objective { padding: 8px 12px; }
       .story-meta { font-size: 10px; }
       .story-title { margin: 10px 0 8px; font-size: 21px; }
       .story-text { font-size: 13px; line-height: 1.9; }
@@ -430,6 +453,7 @@
       </aside>
 
       <section class="panel story-panel">
+        <div class="story-objective"><b>本回目标</b><span id="storyObjectiveText"></span></div>
         <article class="story-card">
           <div class="story-meta" id="storyMeta"></div>
           <h2 class="story-title" id="storyTitle"></h2>
@@ -682,6 +706,28 @@
 
       const scenes = [
         {
+          chapter: 0, time: "选秀初日 · 午前", art: "殿选初见",
+          title: "名册之前 · 初见天颜",
+          text: "你随各家秀女候在殿外，朱漆长廊里谁也不敢高声。掌事女官一一唱名，提醒众人依次入殿。太后端坐帘后，皇帝翻看名册——这一面之缘，或许就决定你能否留下。",
+          objective: "殿选第一关：选择你想让宫中记住的样子。",
+          choices: [
+            { title: "循礼行礼，从容答话", text: "不争一时风头，让太后看见你的稳重。", effect: "声望 +4 · 太后好感 +3", delta: { fame: 4, health: 2 }, rel: { dowager: 3 }, flag: "auditionEtiquette", log: "你按礼制答话，太后微微颔首，女官在名册旁落下一笔。" },
+            { title: "献上一段才艺", text: "以诗、琴或针黹中的拿手本事，赢得殿上目光。", effect: "圣眷 +5 · 心计 +3", delta: { favor: 5, wit: 3 }, flag: "auditionTalent", log: "你展示了最拿手的本事，殿中短暂安静，随后传来太后的赞许。" },
+            { title: "坦言所求，不掩来意", text: "直说入宫是为家人求一份安稳，冒险却真诚。", effect: "心计 +5 · 获得线索", delta: { wit: 5 }, clue: 1, flag: "auditionCandor", log: "你没有说讨喜的话，皇帝追问了两句，太后也记下了你的名字。" }
+          ]
+        },
+        {
+          chapter: 0, time: "选秀初日 · 午后", art: "殿前复选",
+          title: "最后一道问答",
+          text: "初选名册留下了你的名字。复选时，太后问众人：“若入宫后遇见不公，你们当如何自处？”殿中一时无人应声，几位秀女偷偷看向你。",
+          objective: "选秀复问：你的回答会成为入宫后的第一道名声。",
+          choices: [
+            { title: "先守规矩，再查明原委", text: "不急着指责，也不愿让无辜者受委屈。", effect: "声望 +5 · 安康 +3", delta: { fame: 5, health: 3 }, rel: { dowager: 2 }, flag: "auditionFairness", log: "太后称你知分寸。你与几位秀女一同入选，获赐答应位份。" },
+            { title: "愿为受冤之人据理力争", text: "不许诺逞强，但绝不装作看不见。", effect: "心计 +4 · 声望 +3 · 线索 +1", delta: { wit: 4, fame: 3 }, clue: 1, flag: "auditionJustice", log: "皇帝问你如何分辨真伪，你答得有条有理，最终留牌入选。" },
+            { title: "先保全自身，再寻求盟友", text: "在深宫活下去，才有机会改变什么。", effect: "安康 +5 · 江嫔好感 +3", delta: { health: 5 }, rel: { jiang: 3 }, flag: "auditionPrudent", log: "太后说你谨慎。你通过复选，带着一枚青玉宫牌入宫。" }
+          ]
+        },
+        {
           chapter: 0, time: "入宫第一日 · 午后", art: "宫门初启",
           title: "朱墙之内，故人难寻",
           text: "轿帘落下，长街尽头的宫门缓缓合拢。你，许清漪，奉诏入宫。掌事姑姑只留下一句：“在这里，善意要给值得的人。”\n行李中，一枚青玉宫牌被磨得发亮。",
@@ -830,6 +876,7 @@
       let activeTab = "people";
       let activeMobile = "story";
       let activeView = "story";
+      let selectedActivityIndex = null;
       let toastTimer;
       const $ = id => document.getElementById(id);
       const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -849,7 +896,12 @@
         try {
           const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
           if (saved && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < scenes.length && saved.relations && saved.flags && Array.isArray(saved.inventory)) {
-            saved.version = 3;
+            const previousVersion = Number.isInteger(saved.version) ? saved.version : 2;
+            if (previousVersion < 4) {
+              saved.index += 2;
+              saved.flags.auditionPassed = true;
+            }
+            saved.version = 4;
             saved.ap = Number.isInteger(saved.ap) ? clamp(saved.ap, 0, 3) : 3;
             saved.day = Number.isInteger(saved.day) && saved.day > 0 ? saved.day : 1;
             saved.trait = traits.some(trait => trait.id === saved.trait) ? saved.trait : "observant";
@@ -897,7 +949,7 @@
         openModal(`
           <div class="modal-seal"><span>宫</span></div>
           <h2>紫禁风云</h2>
-          <p>十三回主线、九处宫廷地图、每日三点行动。探索与随机命格会让每次入宫都不相同。</p>
+          <p>殿选开局、十三回主线、九处宫廷地图。每次行动都由你选择，每局命格与属性各不相同。</p>
           ${continueButton}${endingButton}
           <h3 style="margin:22px 0 9px;color:#806a45;font-size:13px;font-weight:400;letter-spacing:3px">选择你的出身</h3>
           <div class="origins">
@@ -916,8 +968,9 @@
       function newGame(originId) {
         const origin = origins[originId];
         const trait = traits[randomInt(0, traits.length - 1)];
+        selectedActivityIndex = null;
         state = {
-          version: 3, index: 0, origin: originId, trait: trait.id,
+          version: 4, index: 0, origin: originId, trait: trait.id,
           fame: randomInt(14, 25), favor: randomInt(10, 23),
           health: randomInt(65, 84), wit: randomInt(12, 30),
           silver: randomInt(17, 34), clues: trait.clues || 0,
@@ -942,6 +995,7 @@
         $("layout").hidden = false;
         activeTab = "people";
         activeMobile = "story";
+        $("layout").dataset.mobileScreen = activeMobile;
         render();
       }
       function addJournal(text) {
@@ -956,6 +1010,9 @@
       }
       function getSceneText(scene) {
         let text = scene.text;
+        if (state.flags.auditionEtiquette) text = text.replace("轿帘落下", "殿选时太后夸你知礼。轿帘落下");
+        if (state.flags.auditionTalent) text = text.replace("轿帘落下", "殿选时你的一段才艺仍被人记得。轿帘落下");
+        if (state.flags.auditionCandor) text = text.replace("轿帘落下", "殿选时你坦言所求，太后记住了你的名字。轿帘落下");
         if (state.flags.heardCase) text = text.replace("你知道，沈美人和那桩案子必然有关。", "沈美人已经亲口承认，三年前的账册确被人调换。");
         if (state.flags.protectedShen) text = text.replace("舒贵嫔突然指称你", "宴上你曾替沈美人留过体面。如今舒贵嫔突然指称你");
         if (state.flags.ledgerShown) text += "\n太后已见过账册副页，旧案再难被轻轻带过。";
@@ -988,6 +1045,7 @@
         state.health = clamp(state.health, 0, 100);
         state.wit = clamp(state.wit, 0, 100);
         state.silver = clamp(state.silver, 0, 150);
+        if (state.index === 1) state.flags.auditionPassed = true;
         if (state.flags.chooseFreedom || state.flags.chooseHome) {
           state.ended = true;
           state.ending = state.flags.chooseFreedom ? "free" : "home";
@@ -1005,18 +1063,33 @@
       function selectLocation(locationId) {
         if (!locations.some(location => location.id === locationId)) return;
         state.selectedLocation = locationId;
+        selectedActivityIndex = null;
         renderMap();
       }
-      function applyActivity(location, action) {
-        if (state.ended || state.ap < 1 || state.visitedToday.includes(location.id)) return;
-        const requiredSilver = Math.max(0, ...action.outcomes.map(outcome => -(outcome.delta?.silver || 0)));
+      function outcomeSummary(outcome) {
+        const statNames = { fame: "声望", favor: "圣眷", health: "安康", wit: "心计", silver: "银两" };
+        const parts = [];
+        for (const [key, value] of Object.entries(outcome.delta || {})) {
+          if (statNames[key] && value) parts.push(`${statNames[key]} ${value > 0 ? "+" : ""}${value}`);
+        }
+        for (const [id, value] of Object.entries(outcome.rel || {})) {
+          const person = characters.find(entry => entry.id === id);
+          if (person) parts.push(`${person.name}好感 ${value > 0 ? "+" : ""}${value}`);
+        }
+        if (outcome.clue) parts.push(`线索 +${outcome.clue}`);
+        for (const id of outcome.gain || []) if (items[id]) parts.push(`获得「${items[id].name}」`);
+        return parts.join(" · ") || "记下这段经历";
+      }
+      function applyActivity(location, action, outcome) {
+        if (state.ended || state.ap < 1 || state.visitedToday.includes(location.id) || !action.outcomes.includes(outcome)) return;
+        const requiredSilver = Math.max(0, -(outcome.delta?.silver || 0));
         if (state.silver < requiredSilver) {
           showToast(`至少需要 ${requiredSilver} 两银子才能进行这项行动`);
           return;
         }
-        const outcome = action.outcomes[randomInt(0, action.outcomes.length - 1)];
         state.ap--;
         state.visitedToday.push(location.id);
+        selectedActivityIndex = null;
         for (const [key, value] of Object.entries(outcome.delta || {})) {
           state[key] = (state[key] || 0) + value;
         }
@@ -1060,13 +1133,43 @@
         $("locationEvent").hidden = false;
         const actionHost = $("locationActions");
         if (state.visitedToday.includes(location.id)) {
+          selectedActivityIndex = null;
           actionHost.innerHTML = '<div class="map-empty">今日已在此处探访过。<br>歇息换日后，可以再次前来。</div>';
           return;
         }
         actionHost.replaceChildren();
-        location.actions.forEach(action => {
-          const requiredSilver = Math.max(0, ...action.outcomes.map(outcome => -(outcome.delta?.silver || 0)));
-          const disabled = state.ended || state.ap < 1 || state.silver < requiredSilver;
+        if (selectedActivityIndex !== null && location.actions[selectedActivityIndex]) {
+          const action = location.actions[selectedActivityIndex];
+          const back = document.createElement("button");
+          back.type = "button";
+          back.className = "location-back";
+          back.textContent = "← 返回行动列表";
+          back.onclick = () => { selectedActivityIndex = null; renderMap(); };
+          actionHost.append(back);
+          const prompt = document.createElement("div");
+          prompt.className = "location-event";
+          prompt.textContent = `${action.title}：选择你要采取的做法（消耗 1 点行动）`;
+          actionHost.append(prompt);
+          action.outcomes.forEach(outcome => {
+            const requiredSilver = Math.max(0, -(outcome.delta?.silver || 0));
+            const disabled = state.ended || state.ap < 1 || state.silver < requiredSilver;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "location-action location-outcome";
+            button.disabled = disabled;
+            const description = document.createElement("b");
+            description.textContent = outcome.text;
+            const details = document.createElement("small");
+            details.textContent = state.ended ? "本局已结束" : state.ap < 1 ? "行动点不足，请歇息恢复" : state.silver < requiredSilver ? `需要银两 ${requiredSilver}` : outcomeSummary(outcome);
+            button.append(description, details);
+            button.onclick = () => applyActivity(location, action, outcome);
+            actionHost.append(button);
+          });
+          return;
+        }
+        location.actions.forEach((action, index) => {
+          const minimumSilver = Math.min(...action.outcomes.map(outcome => Math.max(0, -(outcome.delta?.silver || 0))));
+          const disabled = state.ended || state.ap < 1 || state.silver < minimumSilver;
           const button = document.createElement("button");
           button.type = "button";
           button.className = "location-action";
@@ -1074,9 +1177,9 @@
           const name = document.createElement("b");
           name.textContent = action.title;
           const detail = document.createElement("small");
-          detail.textContent = state.ended ? "本局已结束" : state.ap < 1 ? "行动点不足，请歇息恢复" : state.silver < requiredSilver ? `需要至少 ${requiredSilver} 两银子` : action.detail;
+          detail.textContent = state.ended ? "本局已结束" : state.ap < 1 ? "行动点不足，请歇息恢复" : state.silver < minimumSilver ? `需要至少 ${minimumSilver} 两银子` : `${action.detail} · 消耗 1 行动点，之后由你决定结果`;
           button.append(name, detail);
-          button.onclick = () => applyActivity(location, action);
+          button.onclick = () => { selectedActivityIndex = index; renderMap(); };
           actionHost.append(button);
         });
       }
@@ -1085,7 +1188,9 @@
         $("mapView").hidden = activeView !== "map";
         $("layout").hidden = activeView !== "story";
         $("mapButton").textContent = activeView === "map" ? "返回剧情" : "宫廷地图";
-        activeMobile = activeView === "map" ? "map" : "story";
+        if (activeView === "map") activeMobile = "map";
+        else if (activeMobile === "map") activeMobile = "story";
+        $("layout").dataset.mobileScreen = activeMobile;
         renderDetail();
         if (activeView === "map") renderMap();
       }
@@ -1152,6 +1257,7 @@
         $("silverValue").textContent = state.silver;
         $("clueValue").textContent = state.clues;
         $("objectiveText").textContent = scene.objective;
+        $("storyObjectiveText").textContent = scene.objective;
         $("storyMeta").textContent = `${scene.time}　·　${scene.art}`;
         $("storyTitle").textContent = scene.title;
         $("storyText").textContent = getSceneText(scene);
@@ -1169,7 +1275,7 @@
           text.textContent = available ? choice.text : state.ended ? "本局已结束" : state.ap < 1 ? "行动点不足，请歇息恢复" : (choice.lockedText || (choice.cost ? `需要银两 ${choice.cost}，你目前有 ${state.silver}` : choice.text));
           const effect = document.createElement("span");
           effect.className = "effect";
-          effect.textContent = available ? choice.effect : "此选项暂不可用";
+          effect.textContent = available ? `${choice.effect || ""} · 消耗 1 行动点` : "此选项暂不可用";
           button.append(title, text, effect);
           button.onclick = () => applyChoice(choice);
           choiceHost.append(button);
@@ -1206,17 +1312,19 @@
           setView("map");
           return;
         }
-        setView("story");
         if (tab === "story") {
           activeMobile = "story";
+          activeTab = "people";
+          setView("story");
           renderDetail();
-          $("storyTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+          window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
         activeTab = tab;
-        activeMobile = tab === "chapters" ? "journal" : tab;
+        activeMobile = tab === "chapters" ? "people" : tab;
+        setView("story");
         renderDetail();
-        if (window.matchMedia("(max-width: 650px)").matches) $("detailContent").scrollIntoView({ behavior: "smooth", block: "start" });
+        if (window.matchMedia("(max-width: 650px)").matches) window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       document.querySelectorAll(".tab").forEach(button => button.onclick = () => selectTab(button.dataset.tab));
